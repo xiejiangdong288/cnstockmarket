@@ -470,6 +470,105 @@ function showError(error) {
   $("#headline").textContent = "数据暂时不可用。";
 }
 
+const DECISION_KEY = "cnstockmarket.decision.inputs";
+
+function loadDecisionInputs() {
+  try {
+    return { ...{ pos: 700000, inv: 1150000 }, ...JSON.parse(localStorage.getItem(DECISION_KEY) || "{}") };
+  } catch {
+    return { pos: 700000, inv: 1150000 };
+  }
+}
+
+function decide(position, investable, latest) {
+  const ratio = investable > 0 ? (position / investable) * 100 : 0;
+  const pe = Number(latest.sse_pe_percentile_10y);
+  const ppi = Number(latest.ppi_yoy);
+  const m1 = Number(latest.m1_yoy);
+  const us10 = Number(latest.us10y);
+  const fed = Number(latest.fed_funds_rate);
+  const reasons = [
+    `风险仓位 ${ratio.toFixed(1)}%（目标区间 50%–65%，中性 60%）`,
+    `上证50 PE分位 ${Number.isNaN(pe) ? "—" : pe + "%"}（30% 以下低估，70% 以上偏贵）`,
+  ];
+  let action;
+  let cls;
+  if (ratio >= 70) {
+    let pct = pe > 70 ? 15 : 10;
+    const externalTight = us10 >= 4.5 || fed >= 4.5;
+    if (externalTight) {
+      pct = Math.min(20, pct + 5);
+      reasons.push(`外部利率仍偏紧（美债10年 ${us10}% / 联邦基金 ${fed}%），减仓档上调`);
+    }
+    if (pe > 70) reasons.push("PE 分位高于 70%，估值进入偏贵区，触发减仓评估");
+    reasons.push("风险仓位高于 70% 上限，进入减仓评估");
+    action = `分批卖出持仓的 ${pct}%（约 ${Math.round((position * pct) / 100 / 10000)} 万元）`;
+    cls = "act-sell";
+  } else if (ratio >= 65) {
+    reasons.push("风险仓位高于 65%，偏高区间：原则上暂停新增，等待估值或比例回到安全区");
+    action = "暂停新增";
+    cls = "act-pause";
+  } else if (ratio >= 60) {
+    reasons.push("风险仓位处于 60%–65%：接近上限，降低新增速度，不再加码");
+    action = "降低定投金额";
+    cls = "act-reduce";
+  } else {
+    reasons.push("风险仓位低于 60%：维持聪明定投纪律");
+    if (!Number.isNaN(pe) && pe < 30) {
+      reasons.push("PE 分位低于 30%，处于低估区：可按聪明定投规则增加定投额");
+      action = "继续聪明定投（低估区，可增加定投额）";
+    } else if (!Number.isNaN(pe) && pe > 70) {
+      reasons.push("但 PE 分位高于 70%：即使比例不高，也不宜增加定投额");
+      action = "继续聪明定投（不增加定投额）";
+    } else {
+      if (ppi >= 0 || m1 >= 3) reasons.push(`基本面有支撑（PPI ${ppi}% / M1 ${m1}%）`);
+      action = "继续聪明定投";
+    }
+    cls = "act-continue";
+  }
+  return { action, cls, reasons, ratio };
+}
+
+function renderDecision() {
+  const box = $("#decisionResult");
+  if (!box || !state.data) return;
+  const latest = state.data.series.at(-1);
+  const posInput = $("#posInput");
+  const invInput = $("#invInput");
+  const saved = loadDecisionInputs();
+  if (posInput && document.activeElement !== posInput) posInput.value = saved.pos;
+  if (invInput && document.activeElement !== invInput) invInput.value = saved.inv;
+  const position = Number(posInput?.value) || 0;
+  const investable = Number(invInput?.value) || 0;
+  const { action, cls, reasons, ratio } = decide(position, investable, latest);
+
+  const title = document.createElement("p");
+  title.className = `decision-action ${cls}`;
+  title.textContent = action;
+  const meta = document.createElement("p");
+  meta.className = "decision-meta";
+  meta.textContent = `当前风险仓位 ${ratio.toFixed(1)}% · 目标区间 50%–65% · 动作每周一数据更新后重算`;
+  const ul = document.createElement("ul");
+  ul.className = "decision-reasons";
+  ul.replaceChildren(...reasons.map((r) => {
+    const li = document.createElement("li");
+    li.textContent = r;
+    return li;
+  }));
+  box.replaceChildren(title, meta, ul);
+}
+
+function bindDecision() {
+  for (const id of ["#posInput", "#invInput"]) {
+    const el = $(id);
+    if (!el) continue;
+    el.addEventListener("input", () => {
+      localStorage.setItem(DECISION_KEY, JSON.stringify({ pos: Number($("#posInput").value) || 0, inv: Number($("#invInput").value) || 0 }));
+      renderDecision();
+    });
+  }
+}
+
 async function init() {
   document.body.classList.add("loading");
   decorateStaticHelp();
@@ -486,6 +585,8 @@ async function init() {
     renderCards();
     renderCharts();
     renderInsights();
+    renderDecision();
+    bindDecision();
     renderTable();
     bindControls();
   } catch (error) {

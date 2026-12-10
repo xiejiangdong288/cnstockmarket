@@ -41,6 +41,21 @@ h1{font-size:clamp(28px,5vw,48px);line-height:1.12;letter-spacing:-.03em;text-wr
 .summary p{font-size:clamp(18px,3vw,24px);line-height:1.45;font-weight:650;text-wrap:balance}
 .summary ul{display:grid;gap:6px;padding-left:18px;color:oklch(0.86 0.01 90);font-size:14px}
 .notice{margin-top:14px;padding:12px 14px;border:1px solid oklch(0.75 0.12 70);background:oklch(0.96 0.04 85);border-radius:8px;color:oklch(0.32 0.06 65);font-size:13px}
+.decision{margin-top:20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;box-shadow:var(--shadow)}
+.decision-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.decision h2{font-size:16px}
+.decision-sub{font-size:12px;color:var(--ink-2)}
+.decision-inputs{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}
+.decision-inputs label{display:grid;gap:4px;font-size:12px;color:var(--ink-2)}
+.decision-inputs input{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;color:var(--ink);background:var(--paper);width:200px}
+.decision-result{margin-top:14px;display:grid;gap:8px}
+.decision-action{font-size:clamp(18px,3vw,24px);font-weight:750;line-height:1.4;text-wrap:balance}
+.decision-action.act-continue{color:var(--green)}
+.decision-action.act-reduce{color:var(--amber)}
+.decision-action.act-pause{color:var(--amber)}
+.decision-action.act-sell{color:var(--red)}
+.decision-meta{font-size:13px;color:var(--ink-2)}
+.decision-reasons{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2);display:grid;gap:4px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 14px}
 .controls button{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease}
 .controls button:hover{border-color:var(--red)}
@@ -120,6 +135,18 @@ th{color:var(--ink-2);font-weight:650;background:var(--paper)}
     </section>
     <div class="notice" id="qualityNotice" hidden></div>
   </header>
+
+  <section class="decision" aria-labelledby="decisionTitle">
+    <div class="decision-head">
+      <h2 id="decisionTitle">仓位与动作</h2>
+      <p class="decision-sub">输入只保存在你的浏览器本地，不会上传到任何地方。</p>
+    </div>
+    <div class="decision-inputs">
+      <label>上证50持仓（元）<input type="number" id="posInput" min="0" step="10000" value="700000"></label>
+      <label>投资资产总额（元，剔除应急资金）<input type="number" id="invInput" min="1" step="10000" value="1150000"></label>
+    </div>
+    <div class="decision-result" id="decisionResult" aria-live="polite"></div>
+  </section>
 
   <nav class="controls" aria-label="图表时间范围">
     <button type="button" data-period="12" aria-pressed="true">近12周</button>

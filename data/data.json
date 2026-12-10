@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "demo": true,
-  "data_quality": "部分字段仍为占位/缺失：turnover_avg_daily_100m、cn10y、usdcny。其余为真实公开数据。",
-  "generated_at": "2026-12-10T14:45:47+08:00",
+  "data_quality": "部分字段仍缺数据：turnover_avg_daily_100m, cn10y, usdcny",
+  "generated_at": "2026-12-10T15:36:12+08:00",
   "summary": {
     "stance": "观察",
     "headline": "外部利率仍是估值压制项，A 股能否走强仍主要取决于国内盈利、流动性与政策。",
