@@ -7,6 +7,7 @@ const CARD_KEYS = [
   "turnover_avg_daily_100m",
   "ppi_yoy",
   "m1_yoy",
+  "industrial_profit_yoy",
   "fed_funds_rate",
   "us10y",
   "usdcny",
@@ -38,6 +39,7 @@ const HELP_TEXT = {
   margin_balance_trn: "两融余额历史区间约0.9–2.3万亿元。温和上升代表风险偏好，快速上升往往出现在行情后段，提示拥挤和波动风险。",
   ppi_yoy: "0%是荣枯线：高于0表示工业品价格改善，-1%到0为磨底区间，低于-3%为深度通缩。它是基本面信号，不是即时买卖信号。",
   m1_yoy: "参考基准：5%以上说明企业资金活化良好，0%–5%为偏弱修复，低于0罕见，说明资金淤积。需和PPI、成交一起确认。",
+  industrial_profit_yoy: "全部A股上市公司归母净利润合计的同比增速（季度数据，按发布滞后约45天处理）。它是验证PPI涨价能否兑现成盈利的直接证据：PPI与利润同比双正=需求拉动型改善；PPI为正利润为负=成本推动，涨价没变成利润。基准：>0盈利扩张，>15%高增长，<0收缩。",
   cn10y: "参考区间：中债10年近年大致在2%–3.2%之间，它是国内的估值分母：下行通常利好估值，上行则压制估值。",
   fed_funds_rate: "参考区间：近20年在0–5.5%之间。低于3.5%通常不再构成估值压制，高于4.5%为明显紧缩。它影响外部环境，但不单独决定买卖。",
   us10y: "参考区间：近十年在0.5%–5%之间。4%以上对高估值资产持续压制，低于3%为明显宽松，是全球风险资产的重要分母。",
@@ -207,8 +209,13 @@ function statusFor(key, value) {
     ],
     m1_yoy: [
       [0, "偏弱", "status-risk"],
-      [3, "中性", "status-watch"],
+      [5, "中性", "status-watch"],
       [Infinity, "修复", "status-good"],
+    ],
+    industrial_profit_yoy: [
+      [0, "收缩", "status-risk"],
+      [15, "温和增长", "status-watch"],
+      [Infinity, "高增长", "status-good"],
     ],
     fed_funds_rate: [
       [3.5, "约束减弱", "status-good"],
@@ -341,7 +348,7 @@ function renderValuationChart() {
 function renderMomentumChart() {
   const rows = seriesSlice();
   makeChart("#momentumChart", {
-    color: [COLORS.amber, COLORS.green],
+    color: [COLORS.amber, COLORS.green, COLORS.blue],
     tooltip: { ...baseTooltip(), valueFormatter: (value) => `${formatNumber(value, 1)}%` },
     legend: { top: 0, textStyle: chartTextStyle() },
     grid: baseGrid(),
@@ -350,6 +357,7 @@ function renderMomentumChart() {
     series: [
       { name: "PPI同比", type: "bar", barWidth: "42%", data: rows.map((row) => row.ppi_yoy) },
       { name: "M1同比", type: "line", smooth: true, showSymbol: false, data: rows.map((row) => row.m1_yoy) },
+      { name: "A股净利润同比", type: "line", smooth: true, showSymbol: false, data: rows.map((row) => row.industrial_profit_yoy) },
     ],
   });
 }
@@ -378,6 +386,7 @@ function insightText(kind, latest) {
   const us10 = Number(latest.us10y);
   const ppi = Number(latest.ppi_yoy);
   const m1 = Number(latest.m1_yoy);
+  const profit = Number(latest.industrial_profit_yoy);
   if (kind === "ratesChart") {
     if (us10 >= 4.5 || fed >= 4.5) {
       return "外部利率分母仍偏紧：估值扩张受限，高估值资产承压。仓位上不加杠杆、不追高，把决策重心放回国内盈利与流动性。";
@@ -396,8 +405,17 @@ function insightText(kind, latest) {
     }
     return `PE分位处于30%–70%中性区间：不贵也不便宜，定投维持基准节奏即可，赚业绩和流动性的钱。当前PE(TTM) ${peTtm} 倍。`;
   }
-  if (ppi >= 0 && m1 >= 5) {
-    return "PPI站上荣枯线、M1高于5%：盈利与流动性共振改善，基本面为定投加分。";
+  if (ppi >= 0 && profit > 0 && m1 >= 5) {
+    return `PPI、A股净利润同比（${profit}%）双双为正且M1高于5%：盈利改善已被利润数据确认，流动性也过线，基本面共振，定投可以积极。`;
+  }
+  if (ppi >= 0 && profit > 0) {
+    return `PPI与A股净利润同比（${profit}%）双正：涨价兑现成了利润，是需求拉动型改善（排除了纯成本推动）；只待M1过线即可共振。`;
+  }
+  if (ppi >= 0 && Number.isNaN(profit)) {
+    return "PPI已转正，盈利改善的方向初现，等待上市公司利润数据确认后再上调积极度。";
+  }
+  if (ppi >= 0) {
+    return `PPI为正但A股净利润同比（${profit}%）未确认：涨价更像成本推动，没有变成企业利润，维持基准定投节奏。`;
   }
   if (ppi >= 0 || m1 >= 5) {
     return "仅单边改善：盈利或流动性只有一项过基准，等待共振确认前维持基准定投节奏。";
@@ -410,7 +428,7 @@ function renderInsights() {
   const configs = {
     ratesInsight: { keys: ["fed_funds_rate", "us10y", "cn10y"], kind: "ratesChart" },
     valuationInsight: { keys: ["sse_pe_percentile_10y", "sz50_pe_ttm"], kind: "valuationChart" },
-    momentumInsight: { keys: ["ppi_yoy", "m1_yoy", "turnover_avg_daily_100m"], kind: "momentumChart" },
+    momentumInsight: { keys: ["ppi_yoy", "industrial_profit_yoy", "m1_yoy", "turnover_avg_daily_100m"], kind: "momentumChart" },
   };
   for (const [id, config] of Object.entries(configs)) {
     const box = document.getElementById(id);
@@ -437,6 +455,7 @@ function renderTable() {
         <td>${formatMetric("turnover_avg_daily_100m", row)}</td>
         <td>${formatMetric("ppi_yoy", row)}</td>
         <td>${formatMetric("m1_yoy", row)}</td>
+        <td>${formatMetric("industrial_profit_yoy", row)}</td>
         <td>${formatMetric("fed_funds_rate", row)}</td>
         <td>${formatMetric("usdcny", row)}</td>
       `;

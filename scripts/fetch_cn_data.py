@@ -192,6 +192,71 @@ def fetch_cn10y(data, start):
     log("cn10y", True, f"{len(rows)} 条")
 
 
+def fetch_a_profit(data):
+    """全部A股归母净利润合计同比（东财业绩报表聚合，季度，滞后45天发布）"""
+    import time
+    import urllib.request
+
+    import requests
+
+    today = dt.date.today()
+    qs = []
+    y, q = today.year, (today.month - 1) // 3 + 1
+    for _ in range(8):
+        qs.append((y, q))
+        q -= 1
+        if q == 0:
+            q, y = 4, y - 1
+    qend_day = {3: 31, 6: 30, 9: 30, 12: 31}
+    sums = {}
+    headers = {"User-Agent": "Mozilla/5.0", "Referer": "https://data.eastmoney.com/"}
+    for (qy, qq) in qs:
+        rd = dt.date(qy, qq * 3, qend_day[qq * 3]).isoformat()
+        page, total, s = 1, 1, 0.0
+        while page <= total:
+            r = requests.get(
+                "https://datacenter-web.eastmoney.com/api/data/v1/get",
+                params={
+                    "reportName": "RPT_LICO_FN_CPD",
+                    "columns": "SECURITY_CODE,PARENT_NETPROFIT,REPORTDATE",
+                    "filter": f"(REPORTDATE='{rd}')",
+                    "pageNumber": page, "pageSize": 500,
+                    "sortColumns": "UPDATE_DATE", "sortTypes": -1,
+                    "source": "WEB", "client": "WEB",
+                },
+                headers=headers, timeout=30,
+            )
+            res = r.json().get("result") or {}
+            total = res.get("pages") or 0
+            for row in res.get("data") or []:
+                v = row.get("PARENT_NETPROFIT")
+                if v is not None:
+                    s += float(v)
+            page += 1
+            time.sleep(0.25)
+        sums[(qy, qq)] = s
+    yoy = {}
+    for (qy, qq), s in sums.items():
+        prev = sums.get((qy - 1, qq))
+        if prev:
+            yoy[(qy, qq)] = round((s / prev - 1) * 100, 1)
+    changed = False
+    for rec in data["series"]:
+        try:
+            iso = dt.datetime.strptime(rec["date"] + "-1", "%G-W%V-%u").isocalendar()
+            week_end = dt.date.fromisocalendar(iso[0], iso[1], 7)
+        except ValueError:
+            continue
+        best = None
+        for (qy, qq), v in yoy.items():
+            qend = dt.date(qy, qq * 3, qend_day[qq * 3])
+            if qend + dt.timedelta(days=45) <= week_end and (best is None or qend > best[0]):
+                best = (qend, v)
+        if best:
+            changed |= upsert(data, rec["date"], {"industrial_profit_yoy": best[1]})
+    log("a_profit", True, f"{len(yoy)} 个季度同比")
+
+
 def fetch_fred_history(data, start):
     """补齐联邦基金利率与美债10年的周度历史（fredgraph CSV 无需 key）"""
     import io
@@ -253,6 +318,7 @@ def main():
         ("M1", fetch_m1, (data,)),
         ("中债10年", fetch_cn10y, (data, start - dt.timedelta(days=10))),
         ("USDCNY", fetch_usdcny, (data, start - dt.timedelta(days=10))),
+        ("A股净利润", fetch_a_profit, (data,)),
         ("FRED历史", fetch_fred_history, (data, start)),
     ]
     for name, fn, args in tasks:
@@ -271,7 +337,7 @@ def main():
     save(data)
 
     data = load()
-    real_keys = ["sse_close", "sse_pe_percentile_10y", "sz50_pe_ttm", "turnover_avg_daily_100m", "ppi_yoy", "m1_yoy", "cn10y", "usdcny", "fed_funds_rate", "us10y"]
+    real_keys = ["sse_close", "sse_pe_percentile_10y", "sz50_pe_ttm", "turnover_avg_daily_100m", "ppi_yoy", "m1_yoy", "industrial_profit_yoy", "cn10y", "usdcny", "fed_funds_rate", "us10y"]
     missing = [k for k in real_keys if any(k not in r or r[k] is None for r in data["series"])]
     data["demo"] = bool(missing)
     data["generated_at"] = dt.datetime.now().astimezone().isoformat(timespec="seconds")
