@@ -83,7 +83,13 @@ def main() -> int:
         updated[field] = average
 
     record = upsert_month(records, latest_month)
+    changed = any(record.get(field) != value for field, value in updated.items())
     record.update(updated)
+
+    if not changed:
+        print(f"no changes for {latest_month}")
+        return 0
+
     data["generated_at"] = datetime.now(BEIJING_TZ).isoformat(timespec="seconds")
     data["demo"] = True
     data["data_quality"] = (
