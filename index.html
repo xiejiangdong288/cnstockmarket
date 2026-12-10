@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<title>美联储高息周期与A股｜月度信号面板</title>
+<meta name="description" content="一个精简的 A 股基本面月度信号面板：估值、流动性、盈利、外部利率与汇率。">
+<style>
+:root{
+  --ink:oklch(0.20 0.02 260);
+  --ink-2:oklch(0.43 0.02 260);
+  --paper:oklch(0.975 0.008 90);
+  --panel:oklch(0.995 0.004 90);
+  --line:oklch(0.90 0.01 260);
+  --red:oklch(0.54 0.17 28);
+  --red-soft:oklch(0.94 0.03 28);
+  --green:oklch(0.52 0.12 165);
+  --green-soft:oklch(0.94 0.03 165);
+  --amber:oklch(0.66 0.12 75);
+  --shadow:0 10px 30px oklch(0.20 0.02 260 / 0.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:16px/1.7 "Avenir Next","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.shell{width:min(1180px,100% - 32px);margin:0 auto;padding:28px 0 42px}
+.hero{border-top:3px solid var(--red);padding-top:20px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--red);text-transform:uppercase}
+.hero-grid{display:grid;gap:18px;margin-top:10px}
+h1{font-size:clamp(28px,5vw,48px);line-height:1.12;letter-spacing:-.03em;text-wrap:balance}
+.hero-copy{max-width:760px;color:var(--ink-2);font-size:clamp(15px,2vw,17px)}
+.snapshot{align-self:start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:var(--shadow)}
+.snapshot span{display:block;font-size:12px;color:var(--ink-2)}
+.snapshot strong{display:block;margin-top:3px;font-size:18px}
+.badge{display:inline-flex;align-items:center;width:fit-content;margin-top:10px;padding:4px 9px;border-radius:999px;background:var(--amber);color:oklch(0.25 0.05 75);font-size:12px;font-weight:700}
+.summary{display:grid;gap:14px;margin-top:24px;padding:20px;background:var(--ink);color:oklch(0.98 0.005 90);border-radius:10px;box-shadow:var(--shadow)}
+.summary h2{font-size:14px;color:oklch(0.78 0.07 90);letter-spacing:.08em}
+.summary p{font-size:clamp(18px,3vw,24px);line-height:1.45;font-weight:650;text-wrap:balance}
+.summary ul{display:grid;gap:6px;padding-left:18px;color:oklch(0.86 0.01 90);font-size:14px}
+.notice{margin-top:14px;padding:12px 14px;border:1px solid oklch(0.75 0.12 70);background:oklch(0.96 0.04 85);border-radius:8px;color:oklch(0.32 0.06 65);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 14px}
+.controls button{min-height:44px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease}
+.controls button:hover{border-color:var(--red)}
+.controls button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:white}
+.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;box-shadow:0 4px 14px oklch(0.20 0.02 260 / .04)}
+.metric .label{font-size:12px;color:var(--ink-2)}
+.metric .value{margin-top:5px;font-size:clamp(22px,4vw,30px);font-weight:750;letter-spacing:-.02em;line-height:1.1}
+.metric .unit{margin-left:3px;font-size:13px;color:var(--ink-2);font-weight:500}
+.metric .source{margin-top:8px;font-size:11px;color:var(--ink-2)}
+.status-good .value{color:var(--green)}
+.status-watch .value{color:var(--amber)}
+.status-risk .value{color:var(--red)}
+.panel{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;box-shadow:var(--shadow)}
+.panel-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:8px}
+.panel h3{font-size:16px}
+.panel .hint{font-size:12px;color:var(--ink-2);text-align:right}
+.chart{width:100%;height:330px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+caption{text-align:left;font-size:16px;font-weight:700;margin-bottom:10px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink-2);font-weight:650;background:var(--paper)}
+.error{display:none;margin-top:16px;padding:14px;border:1px solid var(--red);background:var(--red-soft);color:var(--red);border-radius:8px}
+.error.is-visible{display:block}
+.footer{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;margin-top:24px;color:var(--ink-2);font-size:12px}
+.footer nav{display:flex;flex-wrap:wrap;gap:14px}
+.footer a{text-decoration:underline;text-underline-offset:3px}
+.footer a:hover{color:var(--red)}
+.loading{opacity:.55}
+@media (min-width:760px){
+  .hero-grid{grid-template-columns:1fr 280px;align-items:end}
+  .summary{grid-template-columns:170px 1fr;align-items:start}
+  .summary ul{grid-column:2}
+  .metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="hero">
+    <div class="kicker">Monthly signal panel</div>
+    <div class="hero-grid">
+      <div>
+        <h1>美联储高息周期与A股</h1>
+        <p class="hero-copy">把估值、国内盈利与流动性、外部利率和汇率放到同一张月度图里。先看条件，再看时间。</p>
+      </div>
+      <aside class="snapshot" aria-label="数据快照">
+        <span>最近快照</span>
+        <strong id="updatedAt">加载中</strong>
+        <span id="snapshotSource">data/data.json</span>
+        <span class="badge" id="qualityBadge">读取中</span>
+      </aside>
+    </div>
+    <section class="summary" aria-labelledby="summaryTitle">
+      <h2 id="summaryTitle">当前判断</h2>
+      <p id="headline">正在读取数据…</p>
+      <ul id="summaryNotes"></ul>
+    </section>
+    <div class="notice" id="qualityNotice" hidden></div>
+  </header>
+
+  <nav class="controls" aria-label="图表时间范围">
+    <button type="button" data-period="12" aria-pressed="true">近12个月</button>
+    <button type="button" data-period="24" aria-pressed="false">近24个月</button>
+    <button type="button" data-period="36" aria-pressed="false">全部</button>
+  </nav>
+
+  <main>
+    <section class="metric-grid" id="metrics" aria-live="polite"></section>
+
+    <section class="panel" aria-labelledby="rateTitle">
+      <div class="panel-head">
+        <h3 id="rateTitle">中美利率走廊</h3>
+        <div class="hint">外部利率影响估值分母</div>
+      </div>
+      <div class="chart" id="ratesChart" role="img" aria-label="中美利率趋势图"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="valuationTitle">
+      <div class="panel-head">
+        <h3 id="valuationTitle">沪深300估值水位</h3>
+        <div class="hint">十年历史分位</div>
+      </div>
+      <div class="chart" id="valuationChart" role="img" aria-label="沪深300估值分位趋势图"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="momentumTitle">
+      <div class="panel-head">
+        <h3 id="momentumTitle">国内盈利与流动性</h3>
+        <div class="hint">PPI与M1同比</div>
+      </div>
+      <div class="chart" id="momentumChart" role="img" aria-label="PPI和M1趋势图"></div>
+    </section>
+
+    <section class="panel table-wrap" aria-labelledby="tableTitle">
+      <table>
+        <caption id="tableTitle">最近月度快照</caption>
+        <thead>
+          <tr>
+            <th scope="col">月份</th>
+            <th scope="col">沪深300</th>
+            <th scope="col">PE分位</th>
+            <th scope="col">成交额</th>
+            <th scope="col">PPI</th>
+            <th scope="col">M1</th>
+            <th scope="col">联邦基金</th>
+            <th scope="col">USDCNY</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </section>
+
+    <div class="error" id="errorBox" role="alert"></div>
+  </main>
+
+  <footer class="footer">
+    <p>仅整理公开数据与规则信号，不构成投资建议。</p>
+    <nav aria-label="项目链接">
+      <a href="./data/data.json">数据文件</a>
+      <a href="./docs/PRD.md">PRD</a>
+      <a href="https://github.com/xiejiangdong288/cnstockmarket">GitHub</a>
+    </nav>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

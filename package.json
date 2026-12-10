@@ -1,0 +1,14 @@
+{
+  "name": "cnstockmarket",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "美联储高息周期与 A 股的精简月度信号面板",
+  "scripts": {
+    "dev": "vite --host ${HOST:-127.0.0.1} --port ${PORT:-7100}",
+    "update:data": "python3 scripts/update_data.py"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}
