@@ -28,7 +28,131 @@ const state = {
   charts: [],
 };
 
+const HELP_TEXT = {
+  week: "周份是数据的统计周期。对照基准：先看最新一周，再比较近4周均值相对近52周均值的方向，单周波动噪音大，不宜据单周下结论。",
+  hs300_close: "点位没有绝对高低，基准是“点位÷盈利”：同样4,000点，盈利上行就是变便宜，盈利下行就是变贵。所以必须配合估值分位一起看。",
+  hs300_pe_ttm: "参考区间：沪深300 PE(TTM) 近十年多数时间在10–18倍之间，约13倍为中枢。高于18倍进入偏贵区，低于11倍进入偏低估区。",
+  hs300_pe_percentile_10y: "表示当前PE在自身历史中的位置，50%是历史中枢。低于30%通常偏低估，高于70%开始进入偏贵区；它不预测短期涨跌。",
+  hs300_pb_percentile_10y: "PB适合观察大盘蓝筹的资产估值水位，50%为中枢。低于30%通常对应资产折价区，高于70%对应溢价区；与PE分位一起看可降低误判。",
+  dividend_yield: "参考区间：沪深300股息率近十年多在2%–3.5%之间，3%以上通常具备较好的长期配置价值。更有用的基准是与10年国债收益率的差（股债性价比）。",
+  turnover_avg_100m: "参考基准（沪深300周均成交额）：低于约1,500亿元为清淡，1,500–4,500亿元为温和，持续高于7,000亿元要警惕交易拥挤。",
+  margin_balance_trn: "两融余额历史区间约0.9–2.3万亿元。温和上升代表风险偏好，快速上升往往出现在行情后段，提示拥挤和波动风险。",
+  ppi_yoy: "0%是荣枯线：高于0表示工业品价格改善，-1%到0为磨底区间，低于-3%为深度通缩。它是基本面信号，不是即时买卖信号。",
+  m1_yoy: "参考基准：5%以上说明企业资金活化良好，0%–5%为偏弱修复，低于0罕见，说明资金淤积。需和PPI、成交一起确认。",
+  cn10y: "参考区间：中债10年近年大致在2%–3.2%之间，它是国内的估值分母：下行通常利好估值，上行则压制估值。",
+  fed_funds_rate: "参考区间：近20年在0–5.5%之间。低于3.5%通常不再构成估值压制，高于4.5%为明显紧缩。它影响外部环境，但不单独决定买卖。",
+  us10y: "参考区间：近十年在0.5%–5%之间。4%以上对高估值资产持续压制，低于3%为明显宽松，是全球风险资产的重要分母。",
+  usdcny: "7.0是重要心理关口：低于7人民币偏强，7.0–7.2中性，高于7.3汇率压力明显。人民币企稳利于外资风险偏好。",
+  ratesChart: "先看三条利率的方向，再看绝对水平的基准：美债10年高于4%偏紧、低于3%宽松；联邦基金高于4.5%紧缩、低于3.5%友好。外部利率上行时估值扩张更困难。",
+  valuationChart: "基准线是图中两条虚线：30%以下为低估区、70%以上为偏贵区，50%为历史中枢。先看当前位置，再看变化方向；从低位持续上行比单周变化更重要。",
+  momentumChart: "基准：PPI以0为荣枯线，M1以5%为资金活化管理线。两者同时站上基准，基本面共振才算成立；成交放大但盈利跟不上时要警惕拥挤。",
+};
+
+let activeHelpButton = null;
+let helpPinned = false;
+
 const $ = (selector) => document.querySelector(selector);
+const helpPopover = () => $("#helpPopover");
+
+function helpButtonElement(key) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "help-button";
+  button.dataset.helpKey = key;
+  button.textContent = "?";
+  button.setAttribute("aria-label", "如何看：查看指标说明");
+  button.setAttribute("aria-expanded", "false");
+  return button;
+}
+
+function placeHelp(button) {
+  const popover = helpPopover();
+  const rect = button.getBoundingClientRect();
+  popover.style.left = "0px";
+  popover.style.top = "0px";
+  const popRect = popover.getBoundingClientRect();
+  const margin = 8;
+  let left = rect.left + rect.width / 2 - popRect.width / 2;
+  left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
+  let top = rect.bottom + margin;
+  if (top + popRect.height > window.innerHeight - margin) {
+    top = rect.top - popRect.height - margin;
+  }
+  popover.style.left = `${Math.round(left)}px`;
+  popover.style.top = `${Math.round(Math.max(margin, top))}px`;
+}
+
+function showHelp(button, pinned) {
+  const key = button.dataset.helpKey;
+  const text = HELP_TEXT[key];
+  if (!text) return;
+  const popover = helpPopover();
+  popover.replaceChildren();
+  const title = document.createElement("strong");
+  title.textContent = "如何看";
+  const body = document.createElement("span");
+  body.textContent = text;
+  popover.append(title, body);
+  popover.hidden = false;
+  activeHelpButton = button;
+  helpPinned = pinned;
+  button.setAttribute("aria-expanded", "true");
+  placeHelp(button);
+}
+
+function hideHelp() {
+  const popover = helpPopover();
+  popover.hidden = true;
+  helpPinned = false;
+  if (activeHelpButton) {
+    activeHelpButton.setAttribute("aria-expanded", "false");
+    activeHelpButton = null;
+  }
+}
+
+function decorateStaticHelp() {
+  document.querySelectorAll("h3[data-help-key], th[data-help-key]").forEach((node) => {
+    const key = node.dataset.helpKey;
+    const label = document.createElement("span");
+    label.className = node.tagName === "TH" ? "th-content" : "label-text";
+    label.textContent = node.textContent;
+    node.textContent = "";
+    node.append(label, helpButtonElement(key));
+  });
+}
+
+function bindHelpControls() {
+  document.addEventListener("mouseover", (event) => {
+    const button = event.target.closest?.(".help-button");
+    if (button && button !== activeHelpButton) showHelp(button, false);
+  });
+  document.addEventListener("mouseout", (event) => {
+    if (helpPinned) return;
+    const button = event.target.closest?.(".help-button");
+    if (button && button === activeHelpButton && !button.contains(event.relatedTarget)) hideHelp();
+  });
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest?.(".help-button");
+    if (button) {
+      if (button === activeHelpButton && helpPinned) {
+        hideHelp();
+      } else {
+        showHelp(button, true);
+      }
+      return;
+    }
+    if (helpPinned) hideHelp();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hideHelp();
+  });
+  window.addEventListener("resize", () => {
+    if (activeHelpButton && !helpPopover().hidden) placeHelp(activeHelpButton);
+  });
+  window.addEventListener("scroll", () => {
+    if (activeHelpButton && !helpPopover().hidden) placeHelp(activeHelpButton);
+  }, true);
+}
 
 function formatNumber(value, decimals = 0) {
   if (value === null || value === undefined || Number.isNaN(Number(value))) return "—";
@@ -60,9 +184,9 @@ function statusFor(key, value) {
       [Infinity, "偏低", "status-risk"],
     ],
     turnover_avg_100m: [
-      [180, "活跃", "status-good"],
-      [120, "温和", "status-watch"],
-      [Infinity, "清淡", "status-risk"],
+      [1500, "清淡", "status-risk"],
+      [4500, "温和", "status-good"],
+      [Infinity, "活跃", "status-watch"],
     ],
     ppi_yoy: [
       [0, "改善", "status-good"],
@@ -113,6 +237,7 @@ function renderHeader() {
 }
 
 function renderCards() {
+  hideHelp();
   const latest = state.data.series.at(-1);
   const fragment = document.createDocumentFragment();
 
@@ -122,11 +247,19 @@ function renderCards() {
     const [statusText, statusClass] = statusFor(key, Number(value));
     const article = document.createElement("article");
     article.className = `metric ${statusClass}`;
-    article.innerHTML = `
-      <div class="label">${meta.label}</div>
-      <div class="value">${formatMetric(key, latest)}</div>
-      <div class="source">${statusText} · ${meta.source}</div>
-    `;
+    const label = document.createElement("div");
+    label.className = "label";
+    const labelText = document.createElement("span");
+    labelText.className = "label-text";
+    labelText.textContent = meta.label;
+    label.append(labelText, helpButtonElement(key));
+    const valueNode = document.createElement("div");
+    valueNode.className = "value";
+    valueNode.textContent = formatMetric(key, latest);
+    const source = document.createElement("div");
+    source.className = "source";
+    source.textContent = `${statusText} · ${meta.source}`;
+    article.append(label, valueNode, source);
     fragment.append(article);
   }
   $("#metrics").replaceChildren(fragment);
@@ -211,11 +344,76 @@ function renderMomentumChart() {
 }
 
 function renderCharts() {
+  hideHelp();
   state.charts.forEach((chart) => chart.dispose());
   state.charts = [];
   renderRatesChart();
   renderValuationChart();
   renderMomentumChart();
+}
+
+function chipElement(key, record) {
+  const [text, cls] = statusFor(key, Number(record?.[key]));
+  const chip = document.createElement("span");
+  chip.className = `chip ${cls.replace("status-", "chip-")}`;
+  chip.textContent = `${metricMeta(key).label} ${formatMetric(key, record)}（${text}）`;
+  return chip;
+}
+
+function insightText(kind, latest) {
+  const pe = Number(latest.hs300_pe_percentile_10y);
+  const pb = Number(latest.hs300_pb_percentile_10y);
+  const dy = Number(latest.dividend_yield);
+  const fed = Number(latest.fed_funds_rate);
+  const us10 = Number(latest.us10y);
+  const ppi = Number(latest.ppi_yoy);
+  const m1 = Number(latest.m1_yoy);
+  if (kind === "ratesChart") {
+    if (us10 >= 4.5 || fed >= 4.5) {
+      return "外部利率分母仍偏紧：估值扩张受限，高估值资产承压。仓位上不加杠杆、不追高，把决策重心放回国内盈利与流动性。";
+    }
+    if (us10 < 3 && fed < 3.5) {
+      return "外部利率进入友好区间：估值分母压力明显缓解，对维持和新增定投都更有利。";
+    }
+    return "外部利率处于中性区间：分母不构成主要矛盾，加息或降息的方向变化比当前绝对水平更重要。";
+  }
+  if (kind === "valuationChart") {
+    if (pe < 30 && pb < 30) {
+      return "PE与PB分位双双低于30%：估值处于历史低估区，是聪明定投加码区，而非减仓区。";
+    }
+    if (pe > 70 || pb > 70) {
+      return "估值分位高于70%：进入历史偏贵区，新增定投应减速，并按纪律评估分批卖出。";
+    }
+    const dyNote = dy >= 3 ? "股息率高于3%，长期配置价值尚可。" : "";
+    return `估值处于30%–70%中性区间：不贵也不便宜，定投维持基准节奏即可，赚业绩和流动性的钱。${dyNote}`;
+  }
+  if (ppi >= 0 && m1 >= 5) {
+    return "PPI站上荣枯线、M1高于5%：盈利与流动性共振改善，基本面为定投加分。";
+  }
+  if (ppi >= 0 || m1 >= 5) {
+    return "仅单边改善：盈利或流动性只有一项过基准，等待共振确认前维持基准定投节奏。";
+  }
+  return "PPI与M1均未过基准：基本面仍在磨底。这个阶段估值低位比盈利改善更关键，坚持纪律定投、不追热点。";
+}
+
+function renderInsights() {
+  const latest = state.data.series.at(-1);
+  const configs = {
+    ratesInsight: { keys: ["fed_funds_rate", "us10y", "cn10y"], kind: "ratesChart" },
+    valuationInsight: { keys: ["hs300_pe_percentile_10y", "hs300_pb_percentile_10y", "dividend_yield"], kind: "valuationChart" },
+    momentumInsight: { keys: ["ppi_yoy", "m1_yoy", "turnover_avg_100m"], kind: "momentumChart" },
+  };
+  for (const [id, config] of Object.entries(configs)) {
+    const box = document.getElementById(id);
+    if (!box) continue;
+    const chips = document.createElement("div");
+    chips.className = "chips";
+    chips.append(...config.keys.map((key) => chipElement(key, latest)));
+    const line = document.createElement("p");
+    line.className = "insight-line";
+    line.textContent = insightText(config.kind, latest);
+    box.replaceChildren(chips, line);
+  }
 }
 
 function renderTable() {
@@ -265,6 +463,8 @@ function showError(error) {
 
 async function init() {
   document.body.classList.add("loading");
+  decorateStaticHelp();
+  bindHelpControls();
   try {
     if (!window.echarts) throw new Error("ECharts 加载失败，请检查网络");
     const response = await fetch(DATA_URL, { cache: "no-store" });
@@ -276,6 +476,7 @@ async function init() {
     renderHeader();
     renderCards();
     renderCharts();
+    renderInsights();
     renderTable();
     bindControls();
   } catch (error) {

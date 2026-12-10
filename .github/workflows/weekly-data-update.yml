@@ -1,9 +1,9 @@
-name: Monthly data update
+name: Weekly data update
 
 on:
   schedule:
-    # 北京时间每月10日09:00（UTC 01:00）。GitHub 可能延迟数分钟至数小时。
-    - cron: "0 1 10 * *"
+    # 北京时间每周一09:00（UTC 01:00）。GitHub 可能延迟数分钟至数小时。
+    - cron: "0 1 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Update data snapshot
+      - name: Update weekly data snapshot
         run: python3 scripts/update_data.py
 
       - name: Commit and push if data changed
@@ -32,6 +32,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No data changes."
           else
-            git commit -m "chore(data): update monthly snapshot"
+            git commit -m "chore(data): update weekly snapshot"
             git push origin HEAD:main
           fi
