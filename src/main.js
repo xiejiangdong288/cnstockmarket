@@ -3,7 +3,7 @@ const DATA_URL = new URL("../data/data.json", import.meta.url).href;
 const CARD_KEYS = [
   "sse_close",
   "sse_pe_percentile_10y",
-  "dividend_yield",
+  "sz50_pe_ttm",
   "turnover_avg_daily_100m",
   "ppi_yoy",
   "m1_yoy",
@@ -32,9 +32,8 @@ const HELP_TEXT = {
   week: "格式 1201-1207 表示该周周一到周日的日期区间。对照基准：先看最新一周，再比较近4周均值相对近52周均值的方向，单周波动噪音大，不宜据单周下结论。",
   sse_close: "点位没有绝对高低，基准是“点位÷盈利”：同样3,500点，盈利上行就是变便宜，盈利下行就是变贵。参考区间：上证指数近十年主要在2,500–3,700点宽幅震荡（2015年极端行情除外）。所以必须配合估值分位一起看。",
   sse_pe_ttm: "参考区间：上证指数 PE(TTM) 近十年多数时间在11–17倍之间，约13倍为中枢。高于17倍进入偏贵区，低于11倍进入偏低估区。",
-  sse_pe_percentile_10y: "表示当前PE在自身历史中的位置，50%是历史中枢。低于30%通常偏低估，高于70%开始进入偏贵区；它不预测短期涨跌。",
-  sse_pb_percentile_10y: "PB适合观察大盘蓝筹的资产估值水位，50%为中枢。参考区间：上证PB近十年多在1.2–1.7倍之间，中枢约1.4倍。低于30%分位通常对应折价区，高于70%对应溢价区。",
-  dividend_yield: "参考区间：上证指数股息率近十年多在1.5%–3.5%之间，3%以上通常具备较好的长期配置价值。更有用的基准是与10年国债收益率的差（股债性价比）。",
+  sse_pe_percentile_10y: "表示上证50 PE(TTM)在可得历史中的位置，50%为中枢。低于30%通常偏低估，高于70%进入偏贵区。注意：当前历史窗口约近一年，样本较短，与十年分位相比更容易出现极端读数，不预测短期涨跌。",
+  sz50_pe_ttm: "上证50的滚动市盈率。参考区间：近十年多数时间在8–13倍之间，约10.5倍为中枢。高于13倍偏贵，低于9倍偏低估。适合与PE分位互相印证。",
   turnover_avg_daily_100m: "参考基准（沪深两市日均成交额，即常说的“两市成交”）：低于6,000亿元为地量清淡，6,000–12,000亿元为温和，持续高于15,000亿元要警惕交易拥挤。",
   margin_balance_trn: "两融余额历史区间约0.9–2.3万亿元。温和上升代表风险偏好，快速上升往往出现在行情后段，提示拥挤和波动风险。",
   ppi_yoy: "0%是荣枯线：高于0表示工业品价格改善，-1%到0为磨底区间，低于-3%为深度通缩。它是基本面信号，不是即时买卖信号。",
@@ -191,10 +190,10 @@ function statusFor(key, value) {
       [70, "中性区间", "status-watch"],
       [Infinity, "高位区间", "status-risk"],
     ],
-    dividend_yield: [
-      [2.7, "有安全边际", "status-good"],
-      [2.4, "中性", "status-watch"],
-      [Infinity, "偏低", "status-risk"],
+    sz50_pe_ttm: [
+      [9, "偏低估", "status-good"],
+      [13, "中性", "status-watch"],
+      [Infinity, "偏贵", "status-risk"],
     ],
     turnover_avg_daily_100m: [
       [6000, "清淡", "status-risk"],
@@ -202,14 +201,14 @@ function statusFor(key, value) {
       [Infinity, "活跃", "status-watch"],
     ],
     ppi_yoy: [
-      [0, "改善", "status-good"],
-      [-1, "磨底", "status-watch"],
-      [Infinity, "承压", "status-risk"],
+      [-1, "承压", "status-risk"],
+      [0, "磨底", "status-watch"],
+      [Infinity, "改善", "status-good"],
     ],
     m1_yoy: [
-      [3, "修复", "status-good"],
-      [0, "中性", "status-watch"],
-      [Infinity, "偏弱", "status-risk"],
+      [0, "偏弱", "status-risk"],
+      [3, "中性", "status-watch"],
+      [Infinity, "修复", "status-good"],
     ],
     fed_funds_rate: [
       [3.5, "约束减弱", "status-good"],
@@ -236,9 +235,9 @@ function renderHeader() {
   const latest = data.series.at(-1);
   $("#updatedAt").textContent = latest ? `${latest.date}（${formatWeek(latest.date)}）` : "暂无数据";
   $("#snapshotSource").textContent = `更新：${new Date(data.generated_at).toLocaleString("zh-CN", { hour12: false })}`;
-  $("#qualityBadge").textContent = data.demo ? "演示数据" : "真实数据";
+  $("#qualityBadge").textContent = data.demo ? "部分字段待接入" : "真实数据";
   $("#qualityNotice").hidden = !data.demo;
-  $("#qualityNotice").textContent = data.data_quality ?? "演示数据";
+  $("#qualityNotice").textContent = data.data_quality ?? "";
   $("#headline").textContent = data.summary?.headline ?? "暂无摘要";
   $("#summaryNotes").replaceChildren(
     ...(data.summary?.notes ?? []).map((note) => {
@@ -334,8 +333,7 @@ function renderValuationChart() {
     xAxis: { type: "category", data: rows.map((row) => formatWeek(row.date)), axisLabel: chartTextStyle(), axisLine: { lineStyle: { color: COLORS.line } } },
     yAxis: { type: "value", min: 0, max: 100, axisLabel: chartTextStyle(), splitLine: { lineStyle: { color: COLORS.line } } },
     series: [
-      { name: "上证PE十年分位", type: "line", smooth: true, showSymbol: false, data: rows.map((row) => row.sse_pe_percentile_10y), markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: COLORS.muted }, data: [{ yAxis: 30 }, { yAxis: 70 }] } },
-      { name: "上证PB十年分位", type: "line", smooth: true, showSymbol: false, data: rows.map((row) => row.sse_pb_percentile_10y) },
+      { name: "上证50 PE分位", type: "line", smooth: true, showSymbol: false, data: rows.map((row) => row.sse_pe_percentile_10y), markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: COLORS.muted }, data: [{ yAxis: 30 }, { yAxis: 70 }] } },
     ],
   });
 }
@@ -375,8 +373,7 @@ function chipElement(key, record) {
 
 function insightText(kind, latest) {
   const pe = Number(latest.sse_pe_percentile_10y);
-  const pb = Number(latest.sse_pb_percentile_10y);
-  const dy = Number(latest.dividend_yield);
+  const peTtm = Number(latest.sz50_pe_ttm);
   const fed = Number(latest.fed_funds_rate);
   const us10 = Number(latest.us10y);
   const ppi = Number(latest.ppi_yoy);
@@ -391,14 +388,13 @@ function insightText(kind, latest) {
     return "外部利率处于中性区间：分母不构成主要矛盾，加息或降息的方向变化比当前绝对水平更重要。";
   }
   if (kind === "valuationChart") {
-    if (pe < 30 && pb < 30) {
-      return "PE与PB分位双双低于30%：估值处于历史低估区，是聪明定投加码区，而非减仓区。";
+    if (pe < 30) {
+      return `PE分位低于30%：估值处于历史低估区，是聪明定投加码区，而非减仓区。当前PE(TTM) ${peTtm} 倍可作交叉验证。`;
     }
-    if (pe > 70 || pb > 70) {
-      return "估值分位高于70%：进入历史偏贵区，新增定投应减速，并按纪律评估分批卖出。";
+    if (pe > 70) {
+      return `PE分位高于70%：进入历史偏贵区，新增定投应减速，并按纪律评估分批卖出。当前PE(TTM) ${peTtm} 倍可作交叉验证。`;
     }
-    const dyNote = dy >= 3 ? "股息率高于3%，长期配置价值尚可。" : "";
-    return `估值处于30%–70%中性区间：不贵也不便宜，定投维持基准节奏即可，赚业绩和流动性的钱。${dyNote}`;
+    return `PE分位处于30%–70%中性区间：不贵也不便宜，定投维持基准节奏即可，赚业绩和流动性的钱。当前PE(TTM) ${peTtm} 倍。`;
   }
   if (ppi >= 0 && m1 >= 5) {
     return "PPI站上荣枯线、M1高于5%：盈利与流动性共振改善，基本面为定投加分。";
@@ -413,7 +409,7 @@ function renderInsights() {
   const latest = state.data.series.at(-1);
   const configs = {
     ratesInsight: { keys: ["fed_funds_rate", "us10y", "cn10y"], kind: "ratesChart" },
-    valuationInsight: { keys: ["sse_pe_percentile_10y", "sse_pb_percentile_10y", "dividend_yield"], kind: "valuationChart" },
+    valuationInsight: { keys: ["sse_pe_percentile_10y", "sz50_pe_ttm"], kind: "valuationChart" },
     momentumInsight: { keys: ["ppi_yoy", "m1_yoy", "turnover_avg_daily_100m"], kind: "momentumChart" },
   };
   for (const [id, config] of Object.entries(configs)) {
