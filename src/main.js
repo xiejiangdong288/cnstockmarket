@@ -1,10 +1,10 @@
 const DATA_URL = new URL("../data/data.json", import.meta.url).href;
 
 const CARD_KEYS = [
-  "hs300_close",
-  "hs300_pe_percentile_10y",
+  "sse_close",
+  "sse_pe_percentile_10y",
   "dividend_yield",
-  "turnover_avg_100m",
+  "turnover_avg_daily_100m",
   "ppi_yoy",
   "m1_yoy",
   "fed_funds_rate",
@@ -29,13 +29,13 @@ const state = {
 };
 
 const HELP_TEXT = {
-  week: "周份是数据的统计周期。对照基准：先看最新一周，再比较近4周均值相对近52周均值的方向，单周波动噪音大，不宜据单周下结论。",
-  hs300_close: "点位没有绝对高低，基准是“点位÷盈利”：同样4,000点，盈利上行就是变便宜，盈利下行就是变贵。所以必须配合估值分位一起看。",
-  hs300_pe_ttm: "参考区间：沪深300 PE(TTM) 近十年多数时间在10–18倍之间，约13倍为中枢。高于18倍进入偏贵区，低于11倍进入偏低估区。",
-  hs300_pe_percentile_10y: "表示当前PE在自身历史中的位置，50%是历史中枢。低于30%通常偏低估，高于70%开始进入偏贵区；它不预测短期涨跌。",
-  hs300_pb_percentile_10y: "PB适合观察大盘蓝筹的资产估值水位，50%为中枢。低于30%通常对应资产折价区，高于70%对应溢价区；与PE分位一起看可降低误判。",
-  dividend_yield: "参考区间：沪深300股息率近十年多在2%–3.5%之间，3%以上通常具备较好的长期配置价值。更有用的基准是与10年国债收益率的差（股债性价比）。",
-  turnover_avg_100m: "参考基准（沪深300周均成交额）：低于约1,500亿元为清淡，1,500–4,500亿元为温和，持续高于7,000亿元要警惕交易拥挤。",
+  week: "格式 1201-1207 表示该周周一到周日的日期区间。对照基准：先看最新一周，再比较近4周均值相对近52周均值的方向，单周波动噪音大，不宜据单周下结论。",
+  sse_close: "点位没有绝对高低，基准是“点位÷盈利”：同样3,500点，盈利上行就是变便宜，盈利下行就是变贵。参考区间：上证指数近十年主要在2,500–3,700点宽幅震荡（2015年极端行情除外）。所以必须配合估值分位一起看。",
+  sse_pe_ttm: "参考区间：上证指数 PE(TTM) 近十年多数时间在11–17倍之间，约13倍为中枢。高于17倍进入偏贵区，低于11倍进入偏低估区。",
+  sse_pe_percentile_10y: "表示当前PE在自身历史中的位置，50%是历史中枢。低于30%通常偏低估，高于70%开始进入偏贵区；它不预测短期涨跌。",
+  sse_pb_percentile_10y: "PB适合观察大盘蓝筹的资产估值水位，50%为中枢。参考区间：上证PB近十年多在1.2–1.7倍之间，中枢约1.4倍。低于30%分位通常对应折价区，高于70%对应溢价区。",
+  dividend_yield: "参考区间：上证指数股息率近十年多在1.5%–3.5%之间，3%以上通常具备较好的长期配置价值。更有用的基准是与10年国债收益率的差（股债性价比）。",
+  turnover_avg_daily_100m: "参考基准（沪深两市日均成交额，即常说的“两市成交”）：低于6,000亿元为地量清淡，6,000–12,000亿元为温和，持续高于15,000亿元要警惕交易拥挤。",
   margin_balance_trn: "两融余额历史区间约0.9–2.3万亿元。温和上升代表风险偏好，快速上升往往出现在行情后段，提示拥挤和波动风险。",
   ppi_yoy: "0%是荣枯线：高于0表示工业品价格改善，-1%到0为磨底区间，低于-3%为深度通缩。它是基本面信号，不是即时买卖信号。",
   m1_yoy: "参考基准：5%以上说明企业资金活化良好，0%–5%为偏弱修复，低于0罕见，说明资金淤积。需和PPI、成交一起确认。",
@@ -162,6 +162,19 @@ function formatNumber(value, decimals = 0) {
   }).format(Number(value));
 }
 
+function formatWeek(period) {
+  const match = /^(\d{4})-W(\d{1,2})$/.exec(period ?? "");
+  if (!match) return period ?? "—";
+  const jan4 = new Date(Date.UTC(Number(match[1]), 0, 4));
+  const daysSinceMonday = (jan4.getUTCDay() + 6) % 7;
+  const monday = new Date(jan4);
+  monday.setUTCDate(jan4.getUTCDate() - daysSinceMonday + (Number(match[2]) - 1) * 7);
+  const sunday = new Date(monday);
+  sunday.setUTCDate(monday.getUTCDate() + 6);
+  const mmdd = (d) => `${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+  return `${mmdd(monday)}-${mmdd(sunday)}`;
+}
+
 function metricMeta(key) {
   return state.data?.metadata?.[key] ?? { label: key, unit: "", decimals: 0, source: "" };
 }
@@ -173,7 +186,7 @@ function formatMetric(key, record) {
 
 function statusFor(key, value) {
   const rules = {
-    hs300_pe_percentile_10y: [
+    sse_pe_percentile_10y: [
       [30, "低位区间", "status-good"],
       [70, "中性区间", "status-watch"],
       [Infinity, "高位区间", "status-risk"],
@@ -183,9 +196,9 @@ function statusFor(key, value) {
       [2.4, "中性", "status-watch"],
       [Infinity, "偏低", "status-risk"],
     ],
-    turnover_avg_100m: [
-      [1500, "清淡", "status-risk"],
-      [4500, "温和", "status-good"],
+    turnover_avg_daily_100m: [
+      [6000, "清淡", "status-risk"],
+      [12000, "温和", "status-good"],
       [Infinity, "活跃", "status-watch"],
     ],
     ppi_yoy: [
@@ -221,7 +234,7 @@ function statusFor(key, value) {
 function renderHeader() {
   const { data } = state;
   const latest = data.series.at(-1);
-  $("#updatedAt").textContent = latest?.date ?? "暂无数据";
+  $("#updatedAt").textContent = latest ? `${latest.date}（${formatWeek(latest.date)}）` : "暂无数据";
   $("#snapshotSource").textContent = `更新：${new Date(data.generated_at).toLocaleString("zh-CN", { hour12: false })}`;
   $("#qualityBadge").textContent = data.demo ? "演示数据" : "真实数据";
   $("#qualityNotice").hidden = !data.demo;
@@ -301,7 +314,7 @@ function renderRatesChart() {
     tooltip: baseTooltip(),
     legend: { top: 0, textStyle: chartTextStyle() },
     grid: baseGrid(),
-    xAxis: { type: "category", data: rows.map((row) => row.date), axisLabel: chartTextStyle(), axisLine: { lineStyle: { color: COLORS.line } } },
+    xAxis: { type: "category", data: rows.map((row) => formatWeek(row.date)), axisLabel: chartTextStyle(), axisLine: { lineStyle: { color: COLORS.line } } },
     yAxis: { type: "value", scale: true, axisLabel: chartTextStyle(), splitLine: { lineStyle: { color: COLORS.line } } },
     series: [
       { name: "联邦基金有效利率", type: "line", smooth: true, showSymbol: false, data: rows.map((row) => row.fed_funds_rate) },
@@ -318,11 +331,11 @@ function renderValuationChart() {
     tooltip: { ...baseTooltip(), valueFormatter: (value) => `${formatNumber(value, 1)}%` },
     legend: { top: 0, textStyle: chartTextStyle() },
     grid: baseGrid(),
-    xAxis: { type: "category", data: rows.map((row) => row.date), axisLabel: chartTextStyle(), axisLine: { lineStyle: { color: COLORS.line } } },
+    xAxis: { type: "category", data: rows.map((row) => formatWeek(row.date)), axisLabel: chartTextStyle(), axisLine: { lineStyle: { color: COLORS.line } } },
     yAxis: { type: "value", min: 0, max: 100, axisLabel: chartTextStyle(), splitLine: { lineStyle: { color: COLORS.line } } },
     series: [
-      { name: "PE十年分位", type: "line", smooth: true, showSymbol: false, data: rows.map((row) => row.hs300_pe_percentile_10y), markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: COLORS.muted }, data: [{ yAxis: 30 }, { yAxis: 70 }] } },
-      { name: "PB十年分位", type: "line", smooth: true, showSymbol: false, data: rows.map((row) => row.hs300_pb_percentile_10y) },
+      { name: "上证PE十年分位", type: "line", smooth: true, showSymbol: false, data: rows.map((row) => row.sse_pe_percentile_10y), markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: COLORS.muted }, data: [{ yAxis: 30 }, { yAxis: 70 }] } },
+      { name: "上证PB十年分位", type: "line", smooth: true, showSymbol: false, data: rows.map((row) => row.sse_pb_percentile_10y) },
     ],
   });
 }
@@ -334,7 +347,7 @@ function renderMomentumChart() {
     tooltip: { ...baseTooltip(), valueFormatter: (value) => `${formatNumber(value, 1)}%` },
     legend: { top: 0, textStyle: chartTextStyle() },
     grid: baseGrid(),
-    xAxis: { type: "category", data: rows.map((row) => row.date), axisLabel: chartTextStyle(), axisLine: { lineStyle: { color: COLORS.line } } },
+    xAxis: { type: "category", data: rows.map((row) => formatWeek(row.date)), axisLabel: chartTextStyle(), axisLine: { lineStyle: { color: COLORS.line } } },
     yAxis: { type: "value", scale: true, axisLabel: chartTextStyle(), splitLine: { lineStyle: { color: COLORS.line } } },
     series: [
       { name: "PPI同比", type: "bar", barWidth: "42%", data: rows.map((row) => row.ppi_yoy) },
@@ -361,8 +374,8 @@ function chipElement(key, record) {
 }
 
 function insightText(kind, latest) {
-  const pe = Number(latest.hs300_pe_percentile_10y);
-  const pb = Number(latest.hs300_pb_percentile_10y);
+  const pe = Number(latest.sse_pe_percentile_10y);
+  const pb = Number(latest.sse_pb_percentile_10y);
   const dy = Number(latest.dividend_yield);
   const fed = Number(latest.fed_funds_rate);
   const us10 = Number(latest.us10y);
@@ -400,8 +413,8 @@ function renderInsights() {
   const latest = state.data.series.at(-1);
   const configs = {
     ratesInsight: { keys: ["fed_funds_rate", "us10y", "cn10y"], kind: "ratesChart" },
-    valuationInsight: { keys: ["hs300_pe_percentile_10y", "hs300_pb_percentile_10y", "dividend_yield"], kind: "valuationChart" },
-    momentumInsight: { keys: ["ppi_yoy", "m1_yoy", "turnover_avg_100m"], kind: "momentumChart" },
+    valuationInsight: { keys: ["sse_pe_percentile_10y", "sse_pb_percentile_10y", "dividend_yield"], kind: "valuationChart" },
+    momentumInsight: { keys: ["ppi_yoy", "m1_yoy", "turnover_avg_daily_100m"], kind: "momentumChart" },
   };
   for (const [id, config] of Object.entries(configs)) {
     const box = document.getElementById(id);
@@ -422,10 +435,10 @@ function renderTable() {
     ...rows.map((row) => {
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td>${row.date}</td>
-        <td>${formatMetric("hs300_close", row)}</td>
-        <td>${formatMetric("hs300_pe_percentile_10y", row)}</td>
-        <td>${formatMetric("turnover_avg_100m", row)}</td>
+        <td>${formatWeek(row.date)}</td>
+        <td>${formatMetric("sse_close", row)}</td>
+        <td>${formatMetric("sse_pe_percentile_10y", row)}</td>
+        <td>${formatMetric("turnover_avg_daily_100m", row)}</td>
         <td>${formatMetric("ppi_yoy", row)}</td>
         <td>${formatMetric("m1_yoy", row)}</td>
         <td>${formatMetric("fed_funds_rate", row)}</td>
