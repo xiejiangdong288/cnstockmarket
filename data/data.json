@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "demo": true,
-  "data_quality": "部分字段仍缺数据：turnover_avg_daily_100m, industrial_profit_yoy, cn10y, usdcny",
-  "generated_at": "2026-12-10T19:38:25+08:00",
+  "data_quality": "部分字段仍缺数据：turnover_avg_daily_100m, industrial_profit_yoy, cn10y, usdcny, fed_funds_rate, us10y",
+  "generated_at": "2026-12-14T15:01:24+00:00",
   "summary": {
     "stance": "观察",
     "headline": "外部利率仍是估值压制项，A 股能否走强仍主要取决于国内盈利、流动性与政策。",
@@ -99,19 +99,6 @@
     }
   },
   "series": [
-    {
-      "date": "2025-W50",
-      "ppi_yoy": -1.9,
-      "m1_yoy": 3.8,
-      "cn10y": 1.91,
-      "fed_funds_rate": 3.7471,
-      "us10y": 4.162,
-      "usdcny": null,
-      "sse_close": 3889.346,
-      "sse_pe_percentile_10y": 65.65,
-      "turnover_avg_daily_100m": null,
-      "sz50_pe_ttm": 13.05
-    },
     {
       "date": "2025-W51",
       "ppi_yoy": -1.9,
@@ -724,7 +711,7 @@
     {
       "date": "2026-W44",
       "ppi_yoy": 5.3,
-      "m1_yoy": 4.4,
+      "m1_yoy": 4.2,
       "cn10y": 1.88,
       "fed_funds_rate": 3.88,
       "us10y": 4.992,
@@ -738,7 +725,7 @@
     {
       "date": "2026-W45",
       "ppi_yoy": 5.3,
-      "m1_yoy": 4.4,
+      "m1_yoy": 4.2,
       "cn10y": 1.88,
       "fed_funds_rate": 3.88,
       "us10y": 4.892,
@@ -752,7 +739,7 @@
     {
       "date": "2026-W46",
       "ppi_yoy": 5.3,
-      "m1_yoy": 4.4,
+      "m1_yoy": 4.2,
       "cn10y": 1.89,
       "fed_funds_rate": 3.88,
       "us10y": 5.0275,
@@ -766,7 +753,7 @@
     {
       "date": "2026-W47",
       "ppi_yoy": 5.3,
-      "m1_yoy": 4.4,
+      "m1_yoy": 4.2,
       "cn10y": 1.89,
       "fed_funds_rate": 3.88,
       "us10y": 5.05,
@@ -780,7 +767,7 @@
     {
       "date": "2026-W48",
       "ppi_yoy": 5.3,
-      "m1_yoy": 4.4,
+      "m1_yoy": 4.2,
       "cn10y": 1.9,
       "fed_funds_rate": 3.88,
       "us10y": 4.905,
@@ -797,7 +784,7 @@
       "sz50_pe_ttm": 12.01,
       "sse_pe_percentile_10y": 69.6,
       "ppi_yoy": 5.3,
-      "m1_yoy": 4.4,
+      "m1_yoy": 4.2,
       "usdcny": null,
       "fed_funds_rate": 3.89,
       "us10y": 5.03,
@@ -807,16 +794,26 @@
     {
       "date": "2026-W50",
       "ppi_yoy": 5.3,
-      "m1_yoy": 4.4,
+      "m1_yoy": 4.2,
       "cn10y": 1.9,
-      "fed_funds_rate": 3.89,
-      "us10y": 5.01,
+      "fed_funds_rate": 3.9525,
+      "us10y": 4.9675,
       "usdcny": 6.7053,
-      "sse_close": 3652.708,
+      "sse_close": 3629.098,
       "sse_pe_percentile_10y": 68.2,
       "turnover_avg_daily_100m": null,
       "sz50_pe_ttm": 11.83,
       "industrial_profit_yoy": -10.8
+    },
+    {
+      "date": "2026-W51",
+      "sse_close": 3632.585,
+      "sz50_pe_ttm": 11.85,
+      "sse_pe_percentile_10y": 68.6,
+      "ppi_yoy": 5.3,
+      "m1_yoy": 4.2,
+      "usdcny": 6.7057,
+      "turnover_avg_daily_100m": null
     }
   ],
   "cadence": "weekly"
