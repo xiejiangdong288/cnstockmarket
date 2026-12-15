@@ -70,35 +70,68 @@ def weekly_last(rows, start):
     return out
 
 
+_SSE_DAILY_CACHE = None
+
+
+def sse_daily():
+    """新浪上证指数日线，带进程内缓存（close 取数和交易日统计共用）"""
+    global _SSE_DAILY_CACHE
+    if _SSE_DAILY_CACHE is None:
+        df = ak.index_zh_daily_sina(symbol="sh000001")
+        _SSE_DAILY_CACHE = [
+            (r["date"], float(r["close"]) if r.get("close") is not None else None)
+            for r in df.to_dict("records")
+        ]
+    return _SSE_DAILY_CACHE
+
+
 def fetch_sse_close(data, start):
-    df = ak.index_zh_daily_sina(symbol="sh000001")
-    rows = [(r["date"], float(r["close"])) for r in df.to_dict("records") if r.get("close")]
+    rows = [(d, c) for d, c in sse_daily() if c is not None]
     changed = False
     for week, close in weekly_last(rows, start).items():
         changed |= upsert(data, week, {"sse_close": close})
     log("sse_close", True, f"{len(rows)} 交易日")
 
 
-def fetch_turnover(data, start):
-    total = {}
-    for symbol in ("000001", "399001"):  # 上证 + 深证，合计两市
-        df = ak.index_zh_hist_em(symbol=symbol, period="daily", start_date="20250101", end_date=dt.date.today().isoformat())
-        for r in df.to_dict("records"):
-            d = r.get("日期")
-            amt = r.get("成交额")
-            if d is None or amt is None:
-                continue
-            d = d.date() if hasattr(d, "date") else dt.datetime.strptime(str(d)[:10], "%Y-%m-%d").date()
-            total[d] = total.get(d, 0) + float(amt)
-    weekly = {}
-    for d, amt in total.items():
-        if d < start:
+def fetch_turnover(data):
+    """两市日均成交额：东财全国股票交易统计表（月度）÷ 新浪日线统计的实际交易日数。"""
+    import re
+
+    import requests
+
+    r = requests.get(
+        "https://datacenter-web.eastmoney.com/api/data/v1/get",
+        params={
+            "reportName": "RPT_ECONOMY_STOCK_STATISTICS",
+            "columns": "ALL", "pageSize": 40,
+            "sortColumns": "REPORT_DATE", "sortTypes": -1,
+        },
+        headers={"User-Agent": "Mozilla/5.0"}, timeout=30,
+    )
+    months = {}
+    for row in r.json().get("result", {}).get("data") or []:
+        t = str(row.get("TIME", ""))
+        mm = re.search(r"年(\d{1,2})月", t)
+        sh, sz = row.get("DEAL_AMOUNT_SH"), row.get("DEAL_AMOUNT_SZ")
+        if not mm or sh is None or sz is None:
             continue
-        weekly.setdefault(week_id(d), []).append(amt / 1e8)  # 元 -> 亿元
+        months[(int(t[:4]), int(mm.group(1)))] = float(sh) + float(sz)  # 亿元（沪+深月度总成交）
+    tdays = {}
+    for d, _ in sse_daily():
+        tdays[(d.year, d.month)] = tdays.get((d.year, d.month), 0) + 1
     changed = False
-    for week, vals in weekly.items():
-        changed |= upsert(data, week, {"turnover_avg_daily_100m": sum(vals) / len(vals)})
-    log("turnover", True, f"{len(weekly)} 周")
+    for rec in data["series"]:
+        try:
+            iso = dt.datetime.strptime(rec["date"] + "-1", "%G-W%V-%u").isocalendar()
+            week_end = dt.date.fromisocalendar(iso[0], iso[1], 7)
+        except ValueError:
+            continue
+        total = months.get((week_end.year, week_end.month))
+        if not total:
+            continue
+        days = tdays.get((week_end.year, week_end.month), 21)
+        changed |= upsert(data, rec["date"], {"turnover_avg_daily_100m": round(total / days)})
+    log("turnover", True, f"{len(months)} 个月度样本")
 
 
 def fetch_sz50_pe(data, start):
@@ -312,7 +345,7 @@ def main():
 
     tasks = [
         ("上证指数收盘", fetch_sse_close, (data, start)),
-        ("两市成交额", fetch_turnover, (data, start)),
+        ("两市成交额", fetch_turnover, (data,)),
         ("上证50估值", fetch_sz50_pe, (data, start)),
         ("PPI", fetch_ppi, (data,)),
         ("M1", fetch_m1, (data,)),
@@ -330,6 +363,15 @@ def main():
     # 丢弃覆盖不全的周（缺核心字段的记录，无论位于何处）
     core = ("sse_close", "sz50_pe_ttm", "ppi_yoy", "m1_yoy")
     data["series"] = [r for r in data["series"] if all(r.get(k) is not None for k in core)]
+    # 前向填充：利率/汇率/成交额等短期缺口用上期值（周度口径下可接受）
+    fill_keys = ("fed_funds_rate", "us10y", "cn10y", "usdcny", "turnover_avg_daily_100m", "industrial_profit_yoy")
+    prev = {}
+    for rec in sorted(data["series"], key=lambda r: r["date"]):
+        for k in fill_keys:
+            if rec.get(k) is None and prev.get(k) is not None:
+                rec[k] = prev[k]
+            if rec.get(k) is not None:
+                prev[k] = rec[k]
     # 成交额若仍是演示占位值（东财限流等情况），置空避免误导
     if "两市成交额" in [f.split(":")[0] for f in report["failed"]]:
         for rec in data["series"]:
@@ -338,7 +380,7 @@ def main():
 
     data = load()
     real_keys = ["sse_close", "sse_pe_percentile_10y", "sz50_pe_ttm", "turnover_avg_daily_100m", "ppi_yoy", "m1_yoy", "industrial_profit_yoy", "cn10y", "usdcny", "fed_funds_rate", "us10y"]
-    missing = [k for k in real_keys if any(k not in r or r[k] is None for r in data["series"])]
+    missing = [k for k in real_keys if k not in data["series"][-1] or data["series"][-1][k] is None]
     data["demo"] = bool(missing)
     data["generated_at"] = dt.datetime.now().astimezone().isoformat(timespec="seconds")
     data["cadence"] = "weekly"

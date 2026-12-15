@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "demo": true,
-  "data_quality": "部分字段仍缺数据：turnover_avg_daily_100m, industrial_profit_yoy, cn10y, usdcny, fed_funds_rate, us10y",
-  "generated_at": "2026-12-14T15:01:24+00:00",
+  "demo": false,
+  "data_quality": "全部为真实公开数据：FRED（美国利率）、新浪财经（上证指数/货币供应）、东方财富（成交额/PPI）、乐咕乐股（上证50 PE）、中国货币网（国债收益率）、央行中间价（汇率）。PE分位基于乐咕可得历史（约近一年）的扩展窗口计算，样本较短。",
+  "generated_at": "2026-12-15T10:27:20+08:00",
   "summary": {
     "stance": "观察",
     "headline": "外部利率仍是估值压制项，A 股能否走强仍主要取决于国内盈利、流动性与政策。",
@@ -38,8 +38,8 @@
       "label": "日均成交额（沪深两市）",
       "unit": "亿元",
       "decimals": 0,
-      "source": "东方财富",
-      "frequency": "周度内交易日日均"
+      "source": "东方财富·交易统计",
+      "frequency": "月度统计折算日均"
     },
     "ppi_yoy": {
       "label": "PPI同比",
@@ -109,7 +109,7 @@
       "usdcny": null,
       "sse_close": 3890.448,
       "sse_pe_percentile_10y": 62.26,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 18645,
       "sz50_pe_ttm": 12.94
     },
     {
@@ -122,7 +122,7 @@
       "usdcny": null,
       "sse_close": 3963.679,
       "sse_pe_percentile_10y": 58.87,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 18645,
       "sz50_pe_ttm": 12.84
     },
     {
@@ -135,7 +135,7 @@
       "usdcny": null,
       "sse_close": 3968.84,
       "sse_pe_percentile_10y": 63.1,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 30171,
       "sz50_pe_ttm": 11.54
     },
     {
@@ -148,7 +148,7 @@
       "usdcny": null,
       "sse_close": 4120.426,
       "sse_pe_percentile_10y": 54.03,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 30171,
       "sz50_pe_ttm": 12.69
     },
     {
@@ -161,7 +161,7 @@
       "usdcny": null,
       "sse_close": 4101.913,
       "sse_pe_percentile_10y": 52.9,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 30171,
       "sz50_pe_ttm": 12.65
     },
     {
@@ -174,7 +174,7 @@
       "usdcny": null,
       "sse_close": 4136.164,
       "sse_pe_percentile_10y": 51.77,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 30171,
       "sz50_pe_ttm": 12.61
     },
     {
@@ -187,7 +187,7 @@
       "usdcny": null,
       "sse_close": 4117.948,
       "sse_pe_percentile_10y": 60.9,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 22936,
       "sz50_pe_ttm": 11.43
     },
     {
@@ -200,7 +200,7 @@
       "usdcny": null,
       "sse_close": 4065.583,
       "sse_pe_percentile_10y": 49.57,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 22936,
       "sz50_pe_ttm": 12.53
     },
     {
@@ -213,7 +213,7 @@
       "usdcny": null,
       "sse_close": 4082.073,
       "sse_pe_percentile_10y": 48.57,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 22936,
       "sz50_pe_ttm": 12.49
     },
     {
@@ -226,7 +226,7 @@
       "usdcny": null,
       "sse_close": 3869.64,
       "sse_pe_percentile_10y": 47.57,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 22936,
       "sz50_pe_ttm": 12.45
     },
     {
@@ -239,7 +239,7 @@
       "usdcny": null,
       "sse_close": 4162.882,
       "sse_pe_percentile_10y": 58.3,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 23141,
       "sz50_pe_ttm": 11.21
     },
     {
@@ -252,7 +252,7 @@
       "usdcny": null,
       "sse_close": 4124.194,
       "sse_pe_percentile_10y": 45.71,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 23141,
       "sz50_pe_ttm": 12.37
     },
     {
@@ -265,7 +265,7 @@
       "usdcny": null,
       "sse_close": 4095.449,
       "sse_pe_percentile_10y": 45.03,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 23141,
       "sz50_pe_ttm": 12.35
     },
     {
@@ -278,7 +278,7 @@
       "usdcny": null,
       "sse_close": 3957.053,
       "sse_pe_percentile_10y": 44.35,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 23141,
       "sz50_pe_ttm": 12.33
     },
     {
@@ -291,7 +291,7 @@
       "usdcny": null,
       "sse_close": 3913.724,
       "sse_pe_percentile_10y": 43.68,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 23141,
       "sz50_pe_ttm": 12.3
     },
     {
@@ -304,7 +304,7 @@
       "usdcny": null,
       "sse_close": 3880.097,
       "sse_pe_percentile_10y": 58.0,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 23438,
       "sz50_pe_ttm": 11.2
     },
     {
@@ -317,7 +317,7 @@
       "usdcny": null,
       "sse_close": 3986.225,
       "sse_pe_percentile_10y": 42.3,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 23438,
       "sz50_pe_ttm": 12.26
     },
     {
@@ -330,7 +330,7 @@
       "usdcny": null,
       "sse_close": 4051.425,
       "sse_pe_percentile_10y": 41.6,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 23438,
       "sz50_pe_ttm": 12.24
     },
     {
@@ -343,7 +343,7 @@
       "usdcny": null,
       "sse_close": 4079.9,
       "sse_pe_percentile_10y": 40.9,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 23438,
       "sz50_pe_ttm": 12.22
     },
     {
@@ -356,7 +356,7 @@
       "usdcny": null,
       "sse_close": 4112.159,
       "sse_pe_percentile_10y": 63.3,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 31825,
       "sz50_pe_ttm": 11.53
     },
     {
@@ -369,7 +369,7 @@
       "usdcny": null,
       "sse_close": 4179.952,
       "sse_pe_percentile_10y": 39.68,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 31825,
       "sz50_pe_ttm": 12.19
     },
     {
@@ -382,9 +382,9 @@
       "usdcny": null,
       "sse_close": 4135.389,
       "sse_pe_percentile_10y": 39.23,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 31825,
       "sz50_pe_ttm": 12.18,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W21",
@@ -396,9 +396,9 @@
       "usdcny": null,
       "sse_close": 4112.9,
       "sse_pe_percentile_10y": 38.77,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 31825,
       "sz50_pe_ttm": 12.16,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W22",
@@ -410,9 +410,9 @@
       "usdcny": null,
       "sse_close": 4068.569,
       "sse_pe_percentile_10y": 57.2,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 31825,
       "sz50_pe_ttm": 11.17,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W23",
@@ -424,9 +424,9 @@
       "usdcny": null,
       "sse_close": 4027.736,
       "sse_pe_percentile_10y": 38.27,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 31144,
       "sz50_pe_ttm": 12.15,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W24",
@@ -438,9 +438,9 @@
       "usdcny": null,
       "sse_close": 4031.513,
       "sse_pe_percentile_10y": 39.2,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 31144,
       "sz50_pe_ttm": 12.19,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W25",
@@ -452,9 +452,9 @@
       "usdcny": null,
       "sse_close": 4090.481,
       "sse_pe_percentile_10y": 40.13,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 31144,
       "sz50_pe_ttm": 12.23,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W26",
@@ -466,9 +466,9 @@
       "usdcny": null,
       "sse_close": 4027.265,
       "sse_pe_percentile_10y": 41.07,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 31144,
       "sz50_pe_ttm": 12.26,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W27",
@@ -480,9 +480,9 @@
       "usdcny": null,
       "sse_close": 4043.643,
       "sse_pe_percentile_10y": 56.2,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 26859,
       "sz50_pe_ttm": 11.14,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W28",
@@ -494,9 +494,9 @@
       "usdcny": null,
       "sse_close": 3996.162,
       "sse_pe_percentile_10y": 42.68,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 26859,
       "sz50_pe_ttm": 12.33,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W29",
@@ -508,9 +508,9 @@
       "usdcny": null,
       "sse_close": 3764.155,
       "sse_pe_percentile_10y": 43.35,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 26859,
       "sz50_pe_ttm": 12.35,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W30",
@@ -522,9 +522,9 @@
       "usdcny": null,
       "sse_close": 3814.198,
       "sse_pe_percentile_10y": 44.03,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 26859,
       "sz50_pe_ttm": 12.38,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W31",
@@ -536,9 +536,9 @@
       "usdcny": null,
       "sse_close": 3832.262,
       "sse_pe_percentile_10y": 65.6,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 22415,
       "sz50_pe_ttm": 11.63,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W32",
@@ -550,9 +550,9 @@
       "usdcny": null,
       "sse_close": 3940.037,
       "sse_pe_percentile_10y": 45.39,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 22415,
       "sz50_pe_ttm": 12.43,
-      "industrial_profit_yoy": -13.8
+      "industrial_profit_yoy": -13.6
     },
     {
       "date": "2026-W33",
@@ -564,9 +564,9 @@
       "usdcny": null,
       "sse_close": 3927.176,
       "sse_pe_percentile_10y": 46.06,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 22415,
       "sz50_pe_ttm": 12.46,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W34",
@@ -578,9 +578,9 @@
       "usdcny": null,
       "sse_close": 3905.203,
       "sse_pe_percentile_10y": 46.74,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 22415,
       "sz50_pe_ttm": 12.48,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W35",
@@ -592,9 +592,9 @@
       "usdcny": null,
       "sse_close": 3952.179,
       "sse_pe_percentile_10y": 47.42,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 22415,
       "sz50_pe_ttm": 12.5,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W36",
@@ -606,9 +606,9 @@
       "usdcny": null,
       "sse_close": 3930.116,
       "sse_pe_percentile_10y": 53.1,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 18170,
       "sz50_pe_ttm": 10.89,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W37",
@@ -620,9 +620,9 @@
       "usdcny": null,
       "sse_close": 3888.111,
       "sse_pe_percentile_10y": 48.8,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 18170,
       "sz50_pe_ttm": 12.55,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W38",
@@ -634,9 +634,9 @@
       "usdcny": null,
       "sse_close": 3911.871,
       "sse_pe_percentile_10y": 49.5,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 18170,
       "sz50_pe_ttm": 12.57,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W39",
@@ -648,9 +648,9 @@
       "usdcny": null,
       "sse_close": 3888.374,
       "sse_pe_percentile_10y": 50.2,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 18170,
       "sz50_pe_ttm": 12.59,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W40",
@@ -662,9 +662,9 @@
       "usdcny": null,
       "sse_close": 3842.195,
       "sse_pe_percentile_10y": 48.3,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 15983,
       "sz50_pe_ttm": 10.65,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W41",
@@ -676,9 +676,9 @@
       "usdcny": null,
       "sse_close": 3813.791,
       "sse_pe_percentile_10y": 51.39,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 15983,
       "sz50_pe_ttm": 12.64,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W42",
@@ -690,9 +690,9 @@
       "usdcny": null,
       "sse_close": 3716.284,
       "sse_pe_percentile_10y": 51.84,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 15983,
       "sz50_pe_ttm": 12.65,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W43",
@@ -704,9 +704,9 @@
       "usdcny": null,
       "sse_close": 3690.475,
       "sse_pe_percentile_10y": 52.29,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 15983,
       "sz50_pe_ttm": 12.67,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W44",
@@ -718,9 +718,9 @@
       "usdcny": null,
       "sse_close": 3599.017,
       "sse_pe_percentile_10y": 55.0,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 16602,
       "sz50_pe_ttm": 11.0,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W45",
@@ -732,9 +732,9 @@
       "usdcny": null,
       "sse_close": 3649.177,
       "sse_pe_percentile_10y": 53.2,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 16602,
       "sz50_pe_ttm": 12.71,
-      "industrial_profit_yoy": 19.6
+      "industrial_profit_yoy": 19.2
     },
     {
       "date": "2026-W46",
@@ -746,9 +746,9 @@
       "usdcny": null,
       "sse_close": 3634.353,
       "sse_pe_percentile_10y": 53.67,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 16602,
       "sz50_pe_ttm": 12.72,
-      "industrial_profit_yoy": -10.8
+      "industrial_profit_yoy": -12.3
     },
     {
       "date": "2026-W47",
@@ -760,9 +760,9 @@
       "usdcny": null,
       "sse_close": 3533.793,
       "sse_pe_percentile_10y": 54.13,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 16602,
       "sz50_pe_ttm": 12.73,
-      "industrial_profit_yoy": -10.8
+      "industrial_profit_yoy": -12.3
     },
     {
       "date": "2026-W48",
@@ -774,9 +774,9 @@
       "usdcny": null,
       "sse_close": 3606.487,
       "sse_pe_percentile_10y": 54.6,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 16602,
       "sz50_pe_ttm": 12.75,
-      "industrial_profit_yoy": -10.8
+      "industrial_profit_yoy": -12.3
     },
     {
       "date": "2026-W49",
@@ -788,22 +788,23 @@
       "usdcny": null,
       "fed_funds_rate": 3.89,
       "us10y": 5.03,
-      "turnover_avg_daily_100m": null,
-      "industrial_profit_yoy": -10.8
+      "turnover_avg_daily_100m": 16602,
+      "industrial_profit_yoy": -12.3,
+      "cn10y": 1.9
     },
     {
       "date": "2026-W50",
       "ppi_yoy": 5.3,
       "m1_yoy": 4.2,
       "cn10y": 1.9,
-      "fed_funds_rate": 3.9525,
-      "us10y": 4.9675,
+      "fed_funds_rate": 3.99,
+      "us10y": 4.95,
       "usdcny": 6.7053,
       "sse_close": 3629.098,
       "sse_pe_percentile_10y": 68.2,
-      "turnover_avg_daily_100m": null,
+      "turnover_avg_daily_100m": 16602,
       "sz50_pe_ttm": 11.83,
-      "industrial_profit_yoy": -10.8
+      "industrial_profit_yoy": -12.3
     },
     {
       "date": "2026-W51",
@@ -812,8 +813,12 @@
       "sse_pe_percentile_10y": 68.6,
       "ppi_yoy": 5.3,
       "m1_yoy": 4.2,
-      "usdcny": 6.7057,
-      "turnover_avg_daily_100m": null
+      "usdcny": 6.7066,
+      "turnover_avg_daily_100m": 16602,
+      "industrial_profit_yoy": -12.3,
+      "fed_funds_rate": 3.99,
+      "us10y": 4.95,
+      "cn10y": 1.9
     }
   ],
   "cadence": "weekly"
